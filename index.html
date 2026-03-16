@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聲音互動小實驗選單</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --card: #12192b;
+      --card-hover: #1b2640;
+      --accent: #ffb347;
+      --accent-soft: rgba(255, 179, 71, 0.12);
+      --text-main: #f5f5f5;
+      --text-sub: #9aa4c6;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.7);
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Noto Sans TC", sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, #1a1f40 0, transparent 55%),
+        radial-gradient(circle at 100% 100%, #402060 0, transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(145deg, #060b16, #050816);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 24px 24px 28px;
+      backdrop-filter: blur(16px);
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 28px 32px 32px;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 720px) {
+      .header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+      }
+    }
+
+    .title-block {
+      max-width: 640px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-sub);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe7b3, #ffb347);
+      box-shadow: 0 0 0 6px var(--accent-soft);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(26px, 4vw, 32px);
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-sub);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .hint-key {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      padding: 3px 7px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 12px 12px 11px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.06), transparent 55%),
+        var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast),
+        background var(--transition-fast),
+        translate var(--transition-fast);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 0 0, var(--accent-soft), transparent 55%);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      z-index: -1;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.22);
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.12), transparent 65%),
+        var(--card-hover);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .card:hover::before,
+    .card:focus-visible::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 4px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(255, 179, 71, 0.12);
+      border: 1px solid rgba(255, 179, 71, 0.38);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .step {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 3px 0 0;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #6fffd8;
+    }
+
+    .arrow {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .section-label {
+      margin: 16px 2px 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .section-label span {
+      opacity: 0.7;
+    }
+
+    @media (hover: hover) {
+      .card:active {
+        transform: translateY(0);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 10px;
+      }
+      .page {
+        padding: 18px 16px 20px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="title-block">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>p5.js / 聲音互動實驗室</span>
+        </div>
+        <h1>聲音互動小實驗選單</h1>
+        <p class="subtitle">
+          這裡把所有聲音互動小作品整理成一張「字卡牆」。<br />
+          挑一張你感興趣的字卡點進去，就會開啟對應的互動頁面（請確保瀏覽器允許播放聲音）。
+        </p>
+        <p class="hint">
+          <span class="hint-key">小技巧</span>
+          <span>建議使用電腦 + 耳機，在安靜環境中體驗，會更容易感受到聲音與畫面的連動。</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="section-label"><span>Sound 1 – 2</span></div>
+    <section class="grid" aria-label="Sound 1-2 小實驗">
+      <a class="card" href="sound1-1.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 1-1</span>
+            <span class="step">入門 / 音量觀察</span>
+          </div>
+          <h2 class="card-title">Hello Volume：看見音量數字</h2>
+          <p class="card-desc">
+            透過麥克風或音樂，將當下音量以數字呈現，認識 0.0～1.0 的音量範圍。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>p5.sound 基礎</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-2.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 1-2</span>
+            <span class="step">入門 / 音量條</span>
+          </div>
+          <h2 class="card-title">Volume Bar：音量變成長條圖</h2>
+          <p class="card-desc">
+            將音量對映成上下伸縮的長條，感受聲音大小改變時畫面如何跟著動。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>視覺化嘗試</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-3.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 1-3</span>
+            <span class="step">入門 / 圓形反應</span>
+          </div>
+          <h2 class="card-title">Circle Pulse：跟著聲音跳動的圓</h2>
+          <p class="card-desc">
+            圓形會隨著音量變大變小，學習用不同圖形來表現同一個聲音資訊。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>幾何圖形</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound1-4.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 1-4</span>
+            <span class="step">入門 / 多元素</span>
+          </div>
+          <h2 class="card-title">Multi Visuals：音量帶動多種元素</h2>
+          <p class="card-desc">
+            結合線條、圓形與顏色變化，一次看到多種對應音量的視覺反應。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>綜合練習</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound2-1.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 2-1</span>
+            <span class="step">節奏 / 鍵盤</span>
+          </div>
+          <h2 class="card-title">Keyboard Beat：按鍵觸發聲音</h2>
+          <p class="card-desc">
+            透過鍵盤按鍵觸發不同聲音，開始練習「互動」與「節奏」的連結。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>互動輸入</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound2-2.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 2-2</span>
+            <span class="step">節奏 / 範例延伸</span>
+          </div>
+          <h2 class="card-title">Beat Visualizer：節奏與畫面同步</h2>
+          <p class="card-desc">
+            在節奏聲響的同時，畫面也會亮起與閃爍，探索聲音與燈光風格的結合。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>節奏視覺化</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="section-label"><span>Sound 3 – 5</span></div>
+    <section class="grid" aria-label="Sound 3-5 小實驗">
+      <a class="card" href="sound3-1.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 3-1</span>
+            <span class="step">頻譜 / 入門</span>
+          </div>
+          <h2 class="card-title">Spectrum Basics：簡單頻率條</h2>
+          <p class="card-desc">
+            把聲音拆成不同頻率的長條，初步理解「高音、低音」在畫面上的差異。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>FFT 分析</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-2.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 3-2</span>
+            <span class="step">頻譜 / 線條</span>
+          </div>
+          <h2 class="card-title">Spectrum Line：頻譜折線圖</h2>
+          <p class="card-desc">
+            用折線把頻譜連起來，像波形一樣流動，觀察不同音色的「形狀」。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>波形表現</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-3.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 3-3</span>
+            <span class="step">頻譜 / 幾何</span>
+          </div>
+          <h2 class="card-title">Frequency Shapes：頻率帶動圖形</h2>
+          <p class="card-desc">
+            讓不同頻率對應到不同顏色與大小，打造更具個性的聲音圖像。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>顏色映射</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-4.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 3-4</span>
+            <span class="step">頻譜 / 空間</span>
+          </div>
+          <h2 class="card-title">Spectrum Field：頻率點陣場</h2>
+          <p class="card-desc">
+            利用大量小點或方格，做出隨音樂起伏的聲音場域效果。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>點陣實驗</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound3-5.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 3-5</span>
+            <span class="step">頻譜 / 綜合</span>
+          </div>
+          <h2 class="card-title">Advanced Spectrum：多層次頻譜視覺</h2>
+          <p class="card-desc">
+            結合多種頻率表現方式，堆疊出更豐富、具節奏感的頻譜畫面。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>多層視覺</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound4-1.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 4-1</span>
+            <span class="step">互動 / 滑鼠</span>
+          </div>
+          <h2 class="card-title">Mouse Control：用滑鼠控制聲音</h2>
+          <p class="card-desc">
+            利用滑鼠位置或拖曳，改變聲音的某些參數，體驗更直接的操控感。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>互動控制</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound4-2.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 4-2</span>
+            <span class="step">互動 / 綜合</span>
+          </div>
+          <h2 class="card-title">Interactive Scene：聲音驅動的小場景</h2>
+          <p class="card-desc">
+            把互動、音量與頻譜結合成一個小小場景，像是聲音版的互動插畫。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>小作品雛形</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound5-1.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 5-1</span>
+            <span class="step">進階 / 視覺風格</span>
+          </div>
+          <h2 class="card-title">Visual Mood：聲音風格化畫面</h2>
+          <p class="card-desc">
+            聚焦在畫面的整體風格與節奏感，試著用顏色與動態營造音樂情緒。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>情緒設計</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+
+      <a class="card" href="sound5-2.html">
+        <div>
+          <div class="card-header">
+            <span class="badge">Sound 5-2</span>
+            <span class="step">進階 / 小結</span>
+          </div>
+          <h2 class="card-title">Final Jam：自由即興聲音畫面</h2>
+          <p class="card-desc">
+            綜合前面練習，自由發揮音樂與視覺的搭配方式，做出屬於自己的聲音表演。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span class="pill">
+            <span class="dot"></span>
+            <span>自由創作</span>
+          </span>
+          <span class="arrow">點擊進入 ⟶</span>
+        </div>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
